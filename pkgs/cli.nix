@@ -35,6 +35,9 @@ let
   unannouncedYaml = lib.filter (
     n: templates.${n} ? yaml && !(lib.hasInfix "devenv.yaml" templates.${n}.note)
   ) (lib.attrNames templates);
+  missingAgents = lib.filter (
+    n: templates.${n} ? agents && !(builtins.pathExists (../data/agents + "/${templates.${n}.agents}.md"))
+  ) (lib.attrNames templates);
   unsupportedGeneratorPolicy = lib.filter (
     n:
     templates.${n}.kind == "generator"
@@ -65,6 +68,7 @@ let
         ;
     }
     // lib.optionalAttrs (t ? yaml) { yaml = true; }
+    // lib.optionalAttrs (t ? agents) { inherit (t) agents; }
     // {
       secretPolicy = if t.kind == "preset" || t.kind == "scaffold" then "agenix" else t.secretPolicy;
       secretScaffold = t.kind == "preset" || t.kind == "scaffold";
@@ -85,6 +89,7 @@ let
       chmod +x $out/scaffold.sh
       # The sandbox has no /usr/bin/env, and nothing else patches this copy.
       patchShebangs $out/scaffold.sh
+      cp -r ${../data/agents} $out/agents
       cp ${index} $out/templates.json
       ${lib.optionalString secretScaffold ''
         cp ${secretScaffoldFile} $out/secret-scaffold.nix
@@ -108,6 +113,9 @@ in
 assert lib.assertMsg (
   unannouncedYaml == [ ]
 ) "templates with yaml whose note does not mention devenv.yaml: ${toString unannouncedYaml}";
+assert lib.assertMsg (
+  missingAgents == [ ]
+) "templates whose agents text is not in data/agents: ${toString missingAgents}";
 assert lib.assertMsg (
   unsupportedGeneratorPolicy == [ ]
 ) "generators without external-agenix policy: ${toString unsupportedGeneratorPolicy}";
