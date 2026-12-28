@@ -40,6 +40,10 @@ YAML
   fi
   if [ "${STUB_INIT_NIXPKGS:-}" = 1 ]; then printf 'nixpkgs:\n  allow_broken: false\n' >>devenv.yaml; fi
     printf '.devenv*\n' >.gitignore
+    # STUB_INIT_AGENTS=1: a future init that writes its own AGENTS.md.
+    if [ "${STUB_INIT_AGENTS:-}" = 1 ]; then echo upstream >AGENTS.md; fi
+    # STUB_INIT_CLAUDE_LINK=DIR: one that leaves .claude pointing elsewhere.
+    if [ -n "${STUB_INIT_CLAUDE_LINK:-}" ]; then ln -s "$STUB_INIT_CLAUDE_LINK" .claude; fi
     ;;
   processes)
     case "${STUB_PROCESSES:-stopped}" in

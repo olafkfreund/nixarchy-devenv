@@ -296,6 +296,7 @@ function parseTemplates(raw) {
       label: sanitize(t.label || t.id, 60),
       note: sanitize(t.note, 400),
       providers: providers,
+      hasAgents: kind === "preset" && typeof t.agents === "string" && /^[a-z-]+$/.test(t.agents),
       honoursGit: kind !== "generator" || t.honours_git !== false,
       honoursAllow: kind !== "generator" || t.honours_allow !== false
     })
@@ -676,7 +677,7 @@ function copyArgv(path) {
 
 var NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$/
 
-// {name, parent, template, providers[], git, allow} → {ok, errors{field}, argv}.
+// {name, parent, template, providers[], git, agents, allow} → {ok, errors{field}, argv}.
 // The CLI checks every one of these again; this is the fast answer in the form.
 function validateForm(form, templates, home) {
   var f = form || {}
@@ -719,11 +720,12 @@ function validateForm(form, templates, home) {
   var argv = [CLI, "new"]
   if (allow) argv.push("--allow")
   if (!git) argv.push("--no-git")
+  if (t.hasAgents && f.agents === true) argv.push("--agents")
   argv.push("--parent", parent, "--name", name, t.id)
   return { ok: true, errors: {}, argv: argv.concat(providers), path: parent + "/" + name }
 }
 
-// A fresh form: a python project in the first root, git on, allow off.
+// A fresh form: a python project in the first root, git on, agents and allow off.
 function emptyForm(roots, home) {
   var list = roots || []
   return {
@@ -732,6 +734,7 @@ function emptyForm(roots, home) {
     template: "python",
     providers: [],
     git: true,
+    agents: false,
     allow: false
   }
 }
@@ -748,6 +751,8 @@ function formFields(templates, templateId) {
   out.push({ key: "git", kind: "bool", label: "git init",
     hint: t && !t.honoursGit ? "This template always runs git init" : "A new repository, unless it is already inside one",
     locked: !!(t && !t.honoursGit) })
+  if (t && t.hasAgents) out.push({ key: "agents", kind: "bool", label: "Add agent files",
+    hint: "AGENTS.md, CLAUDE.md, a devenv skill and devenv's MCP server in .mcp.json" })
   out.push({ key: "allow", kind: "bool", label: "Allow automatic activation",
     hint: t && !t.honoursAllow ? "This template never allows automatic activation"
       : "Runs devenv allow: the environment activates when you cd in. Off: use devenv shell.",

@@ -48,6 +48,7 @@ nixarchy. The user guide is [`docs/usage.md`](docs/usage.md). The design is in
 | `Menu.qml` | The full-screen menu host (manifest kind `menu`). |
 | `manifest.json` | Plugin id `nixarchy.devenv`, kinds `menu` + `bar-widget`, settings schema. No `keepLoaded`: the view loads on first open. |
 | `data/templates.nix` | The template catalogue: `preset` entries (devenv option lines) and `generator` entries (pinned template sources such as cloud-projects-templates, with declared capabilities). Option names are read from devenv's source; see its header. |
+| `data/agents/` | The texts `new --agents` writes: `common.md` plus one file per stack (a preset's `agents` field names it), `skill.md` and `mcp.json`. Name only commands the preset provides. |
 | `pkgs/cli.sh` | The `nixarchy-devenv` command: `templates`, `init`, `new`, `list`, `status`, `remove`. Everything that reads or changes a project directory is here, and removal's safety checks run here, right before deleting. It moved from nixarchy's `pkgs/dev-init.nix`. |
 | `pkgs/cli.nix` | Builds the command: the template index (`share/templates.json`) and one indented `share/presets/<id>.nix` per preset, then `writeShellApplication` over `cli.sh` (shellcheck runs at build). |
 | `pkgs/templates-check.nix` | `nix run .#templates-check [id…]`: every template against a real devenv, under `env -i` with a throwaway `HOME`/`XDG_*`, failing if the invoker's allow list changes. |
@@ -194,7 +195,8 @@ These rules are specific to devenv:
   `error: attribute 'packages' already defined`. Take option names from devenv's
   `src/modules`, not from memory. A preset may also carry `yaml` (plain
   `devenv.yaml` keys, appended to devenv init's file, never overwriting it, and
-  refused rather than duplicating a top-level key) and `systems`. A preset with
+  refused rather than duplicating a top-level key), `systems`, and `agents` (separate
+  files, never lines in `devenv.nix`). A preset with
   `yaml` must say `devenv.yaml` in its note, or the catalogue does not build.
   `templates-check` must pass for every preset before release. It is not pure, so `nix flake check` cannot run it for you.
 - **The plugin never evaluates Nix to draw.** Templates come from the JSON index
@@ -231,6 +233,9 @@ These rules are specific to devenv:
   - `.envrc` is never removed: this tool writes none, so none can be ours.
   - Every refusal has a filesystem test, and `Model.js` pre-checks have Node
     tests.
+- **Agent files only go into a directory `new` has just made.** `init` refuses
+  `--agents`, so there is nothing to overwrite and no symlink to follow. Keep it that
+  way, or give `init` its own guards and tests first.
 - **Create needs an absent destination.** The GUI creates a new directory and
   refuses one that exists. The CLI's current-directory `init` keeps
   `nixarchy dev init`'s contract: it refuses an existing `devenv.nix` and prints
@@ -288,11 +293,8 @@ issue number.
 
 ## Known follow-ups
 
-- Rich project templates (AGENTS.md, skills, MCP) for non-cloud stacks, in the style
-  of cloud-projects-templates.
+- Remove `pkgs/devenv.nix` once the nixpkgs that nixarchy pins has both upstream
+  fixes for devenv 2.4.0 (#72).
 
-Three items left this list at 1.0, all shipped: nixarchy integration
-(olafkfreund/nixarchy#802, closed), Android as a template (it has its
-`devenv.yaml` unfree capability and passes `templates-check`), and environments
-bound with `devenv --from`. They had stayed here after landing, which is its own
-small lesson: a roadmap nobody prunes starts describing the past.
+Prune this list when an item lands. Items stayed here after shipping before, and a
+roadmap nobody prunes starts describing the past.

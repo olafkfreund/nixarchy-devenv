@@ -97,8 +97,9 @@ cmd_help() {
 
   nixarchy-devenv init [--allow] [--no-git] <template> [provider...]
       scaffold the current directory
-  nixarchy-devenv new [--allow] [--no-git] --parent DIR --name NAME <template> [provider...]
-      create DIR/NAME and scaffold it
+  nixarchy-devenv new [--allow] [--no-git] [--agents] --parent DIR --name NAME <template> [provider...]
+      create DIR/NAME and scaffold it; --agents adds AGENTS.md, CLAUDE.md,
+      .mcp.json and a devenv skill, for the templates that have them
   nixarchy-devenv list --json [--root DIR]...
   nixarchy-devenv templates --json
   nixarchy-devenv status --json DIR
@@ -158,12 +159,16 @@ install_secret_scaffold() {
   : >secrets/.gitkeep
 }
 
+# Set by cmd_new only: which data/agents text to write, if any.
+agent_stack=""
+
 cmd_init() {
   local allow=0 git=1
   while [ $# -gt 0 ]; do
     case "$1" in
       --allow) allow=1 ;;
       --no-git) git=0 ;;
+      --agents) die 1 "--agents only works with 'new', which starts from an empty directory." ;;
       -*) die 1 "unknown option $1" ;;
       *) break ;;
     esac
@@ -280,6 +285,10 @@ cmd_init() {
 
   echo "$tpl" >.devenv-template
 
+  if [ -n "$agent_stack" ]; then write_agents "$agent_stack"; fi
+
+  # Last: nothing that can fail comes after it, so a failed create never leaves
+  # its path in devenv's allow list.
   if [ "$allow" = 1 ]; then
     need devenv
     devenv allow || die 4 "devenv allow failed."
@@ -300,11 +309,33 @@ EOF
   fi
 }
 
+# Only ever run in the directory cmd_new has just made. No-clobber, so a file
+# devenv init wrote is a refusal and not a loss. set -e is off here (cmd_new
+# calls this on the left of ||), hence a die on every write.
+write_new() {
+  local dest=$1
+  shift
+  (set -C && cat "$@" >"$dest") || die 4 "could not write $dest: devenv init may already have written one."
+}
+write_agents() {
+  write_new AGENTS.md "$share/agents/common.md" "$share/agents/$1.md"
+  write_new CLAUDE.md <(echo "@AGENTS.md")
+  write_new .mcp.json "$share/agents/mcp.json"
+  # One at a time: a single mkdir carries on past a failed parent, and would
+  # then follow a .claude that is a symlink.
+  local d
+  for d in .claude .claude/skills .claude/skills/devenv; do
+    mkdir "$d" || die 4 "could not create $d."
+  done
+  write_new .claude/skills/devenv/SKILL.md "$share/agents/skill.md"
+}
+
 cmd_new() {
-  local flags=() parent="" name=""
+  local flags=() parent="" name="" agents=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --allow | --no-git) flags+=("$1") ;;
+      --agents) agents=1 ;;
       --parent) parent=${2:-}; shift ;;
       --name) name=${2:-}; shift ;;
       -*) die 1 "unknown option $1" ;;
@@ -313,7 +344,7 @@ cmd_new() {
     shift
   done
   [ -n "$parent" ] && [ -n "$name" ] && [ $# -ge 1 ] ||
-    die 1 "usage: nixarchy-devenv new [--allow] [--no-git] --parent DIR --name NAME <template> [provider...]"
+    die 1 "usage: nixarchy-devenv new [--allow] [--no-git] [--agents] --parent DIR --name NAME <template> [provider...]"
   [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] ||
     die 1 "project names are letters, digits, '.', '_' and '-', starting with a letter, digit or '_'."
   parent=$(expand_root "$parent")
@@ -322,6 +353,10 @@ cmd_new() {
   local dir="$parent/$name"
   [ ! -e "$dir" ] && [ ! -L "$dir" ] || die 2 "$dir already exists. Pick another name, or run init inside it."
   [ -n "$(template_field "$1" kind)" ] || { cmd_help >&2; die 1 "no template '$1'."; }
+  if [ "$agents" = 1 ]; then
+    agent_stack=$(template_field "$1" agents)
+    [ -n "$agent_stack" ] || die 1 "'$1' has no agent files, so --agents cannot be honoured."
+  fi
 
   mkdir "$dir" || die 4 "could not create $dir."
   # The directory is ours until init succeeds, so a failed create takes it

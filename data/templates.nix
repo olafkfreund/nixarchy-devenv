@@ -62,6 +62,8 @@
 #            strip common indentation; pkgs/cli.nix indents them on the way in.
 #   yaml     (preset, optional) devenv.yaml keys, flush left, appended as is.
 #   systems  (optional) Nix systems the entry is offered on.
+#   agents   (preset, optional) the stack text in data/agents/ that
+#            `new --agents` adds to the project's AGENTS.md.
 #   secretPolicy  (generator) the generator's declared secret contract.
 #                  Presets always use the built-in agenix scaffold.
 #   flake, rev, providers, honours  (generator) see the `cloud` entry.
@@ -76,6 +78,7 @@
     kind = "preset";
     group = "Languages";
     label = "React";
+    agents = "javascript";
     lines = ''
       languages.javascript = {
         enable = true;
@@ -89,6 +92,7 @@
     kind = "preset";
     group = "Languages";
     label = "Node.js";
+    agents = "javascript";
     lines = ''
       languages.javascript = {
         enable = true;
@@ -102,6 +106,7 @@
     kind = "preset";
     group = "Web";
     label = "Frontend web";
+    agents = "web";
     secretScaffold = true;
     lines = ''
       languages.javascript = {
@@ -125,6 +130,7 @@
     kind = "preset";
     group = "Web";
     label = "Backend web";
+    agents = "web";
     secretScaffold = true;
     lines = ''
       languages.javascript = {
@@ -152,6 +158,7 @@
     kind = "preset";
     group = "Languages";
     label = "TypeScript";
+    agents = "javascript";
     lines = ''
       languages.javascript = {
         enable = true;
@@ -171,6 +178,7 @@
     kind = "preset";
     group = "Languages";
     label = "Python";
+    agents = "python";
     secretScaffold = true;
     lines = ''
       languages.python = {
@@ -322,6 +330,7 @@
     kind = "preset";
     group = "Languages";
     label = "Go";
+    agents = "go";
     secretScaffold = true;
     lines = ''
       languages.go.enable = true;
@@ -338,6 +347,7 @@
     kind = "preset";
     group = "Languages";
     label = "Rust";
+    agents = "rust";
     secretScaffold = true;
     lines = ''
       languages.rust.enable = true;
