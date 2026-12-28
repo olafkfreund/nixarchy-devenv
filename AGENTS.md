@@ -249,15 +249,28 @@ These rules are specific to devenv:
 
 ## Workflow
 
-Any task that is tracked as an issue, or that touches more than one file, goes
-through three artifacts named with the slug `YYYY-MM-DD-<issue>-<slug>`. Typos,
-lock bumps and one-line config changes are exempt.
+Any task that is tracked as an issue, or that touches more than one file, starts
+with an approved plan. Its files are named with the slug
+`YYYY-MM-DD-<issue>-<slug>`. Typos, lock bumps and one-line config changes are
+exempt.
 
-1. `intent/<slug>.md` (why), committed as `status: draft`. Stop for the owner's
-   review.
-2. After approval, `spec/<slug>.md` (what). Stop.
-3. After approval, `plan/<slug>.md` (how, self-contained). Stop.
+**Routine work** takes one file and one approval:
+
+1. `plan/<slug>.md`, committed as `status: draft`: why, the outcome, the design,
+   the steps with their checks, and the rollback. Stop for the owner's review.
+2. Implement only once the plan is `status: approved`.
+
+**Heavy work** takes three files, each approved before the next is written. Work is
+heavy when any step touches security, secrets, money, a migration, concurrency or
+deployment, or when no reliable check covers something that must not break. Here
+that includes the removal checks and the consent rules.
+
+1. `intent/<slug>.md` (why), committed as `status: draft`. Stop.
+2. `spec/<slug>.md` (what). Stop.
+3. `plan/<slug>.md` (how, self-contained). Stop.
 4. Implement only once the plan is `status: approved`.
+
+For both:
 
 - Never approve an artifact yourself.
 - Record each approval as its own commit, for example
@@ -265,8 +278,9 @@ lock bumps and one-line config changes are exempt.
 - Make one commit per plan step, and cite the step.
 - If the work deviates from the plan, update `plan/` in the same commit as the
   code.
-- The PR links all three artifacts and closes the issue. Review compares the diff
-  to `plan/`.
+- The PR links the task's artifacts and closes the issue, or only refers to it when
+  an outcome can be checked only after the merge. Review compares the diff to
+  `plan/`.
 
 Branches are named `feat|fix|docs/<issue>-<slug>`. Commit subjects use Conventional
 Commits (`feat:`, `fix:`, `docs:`, `build:`, `ci:`, `refactor:`), each with the
