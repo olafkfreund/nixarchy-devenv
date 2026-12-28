@@ -159,6 +159,9 @@ install_secret_scaffold() {
   : >secrets/.gitkeep
 }
 
+# Set by cmd_new only: which data/agents text to write, if any.
+agent_stack=""
+
 cmd_init() {
   local allow=0 git=1
   while [ $# -gt 0 ]; do
@@ -282,6 +285,10 @@ cmd_init() {
 
   echo "$tpl" >.devenv-template
 
+  if [ -n "$agent_stack" ]; then write_agents "$agent_stack"; fi
+
+  # Last: nothing that can fail comes after it, so a failed create never leaves
+  # its path in devenv's allow list.
   if [ "$allow" = 1 ]; then
     need devenv
     devenv allow || die 4 "devenv allow failed."
@@ -314,12 +321,17 @@ write_agents() {
   write_new AGENTS.md "$share/agents/common.md" "$share/agents/$1.md"
   write_new CLAUDE.md <(echo "@AGENTS.md")
   write_new .mcp.json "$share/agents/mcp.json"
-  mkdir .claude .claude/skills .claude/skills/devenv || die 4 "could not create .claude/skills/devenv."
+  # One at a time: a single mkdir carries on past a failed parent, and would
+  # then follow a .claude that is a symlink.
+  local d
+  for d in .claude .claude/skills .claude/skills/devenv; do
+    mkdir "$d" || die 4 "could not create $d."
+  done
   write_new .claude/skills/devenv/SKILL.md "$share/agents/skill.md"
 }
 
 cmd_new() {
-  local flags=() parent="" name="" agents=0 stack=""
+  local flags=() parent="" name="" agents=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --allow | --no-git) flags+=("$1") ;;
@@ -342,18 +354,15 @@ cmd_new() {
   [ ! -e "$dir" ] && [ ! -L "$dir" ] || die 2 "$dir already exists. Pick another name, or run init inside it."
   [ -n "$(template_field "$1" kind)" ] || { cmd_help >&2; die 1 "no template '$1'."; }
   if [ "$agents" = 1 ]; then
-    stack=$(template_field "$1" agents)
-    [ -n "$stack" ] || die 1 "'$1' has no agent files, so --agents cannot be honoured."
+    agent_stack=$(template_field "$1" agents)
+    [ -n "$agent_stack" ] || die 1 "'$1' has no agent files, so --agents cannot be honoured."
   fi
 
   mkdir "$dir" || die 4 "could not create $dir."
   # The directory is ours until init succeeds, so a failed create takes it
   # away again rather than leaving a half-project that blocks the retry.
   local rc=0
-  (
-    cd "$dir" && cmd_init "${flags[@]}" "$@" || exit
-    if [ -n "$stack" ]; then write_agents "$stack"; fi
-  ) || rc=$?
+  (cd "$dir" && cmd_init "${flags[@]}" "$@") || rc=$?
   if [ "$rc" != 0 ]; then
     rm -rf -- "$dir"
     die "$rc" "creating $dir failed; removed the partial directory."

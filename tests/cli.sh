@@ -328,6 +328,13 @@ expect 2 "new --agents into existing" -- with_devenv "$cli" new --agents --paren
 expect 4 "new --agents, init wrote AGENTS.md" -- with_devenv env STUB_INIT_AGENTS=1 "$cli" new --agents --parent "$p" --name clash python
 grep -q 'could not write AGENTS.md' "$root/err" || bad "new --agents clash: names the file"
 [ ! -e "$p/clash" ] || bad "new --agents clash: removes its directory"
+expect 4 "new --allow --agents, init wrote AGENTS.md" -- with_devenv env STUB_INIT_AGENTS=1 "$cli" new --allow --agents --parent "$p" --name clash2 python
+! grep -q "/clash2 :: allow" "$STUB_LOG" || bad "new --allow --agents clash: never allows a failed create"
+expect 0 "new --allow --agents" -- with_devenv "$cli" new --allow --agents --no-git --parent "$p" --name allowed python
+grep -q "/allowed :: allow" "$STUB_LOG" || bad "new --allow --agents: allows"
+out=$(fresh)
+expect 4 "new --agents, .claude is a symlink" -- with_devenv env STUB_INIT_CLAUDE_LINK="$out" "$cli" new --agents --parent "$p" --name linked python
+[ -z "$(ls -A "$out")" ] || bad "new --agents, .claude is a symlink: nothing written outside the project"
 
 # ---- list ---------------------------------------------------------------------
 

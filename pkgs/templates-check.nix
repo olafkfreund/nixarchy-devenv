@@ -152,6 +152,10 @@ writeShellApplication {
             cd "$project"
             {
               echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"templates-check","version":"1"}}}'
+              for _ in $(seq 60); do
+                if jq -e 'select(.id == 1) | .result' "$answer" >/dev/null 2>&1; then break; fi
+                sleep 1
+              done
               echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
               echo '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
               for _ in $(seq 60); do
@@ -160,7 +164,7 @@ writeShellApplication {
               done
             } | iso timeout 90 "''${mcp[@]}" >>"$answer" 2>>"$root/$id.log"
           ) || true
-          if ! jq -e 'select(.id == 2) | .result.tools | length > 0' "$answer" >/dev/null 2>&1; then
+          if ! jq -es 'any(.[]; .id == 1 and .result) and any(.[]; .id == 2 and (.result.tools | length) > 0)' "$answer" >/dev/null 2>&1; then
             echo "FAIL (mcp)"; tail -20 "$root/$id.log" | sed 's/^/    /'; failed+=("$id"); continue
           fi
         fi
