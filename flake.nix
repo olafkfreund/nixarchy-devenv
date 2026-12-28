@@ -69,6 +69,9 @@
           };
         };
 
+      # nixpkgs' devenv, repaired where it needs it (#67); nixarchy uses it too.
+      lib.devenv = import ./pkgs/devenv.nix;
+
       packages = forAll (system:
         let pkgs = nixpkgs.legacyPackages.${system};
         in rec {
@@ -78,22 +81,11 @@
         });
 
       apps = forAll (system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-          # devenv 2.4.0 does not compile with the recipes of Nix's development
-          # version. Same change as NixOS/nixpkgs#607650; drop it once the
-          # nixpkgs that nixarchy pins has that.
-          devenv =
-            if pkgs.devenv.version == "2.4.0" then
-              pkgs.devenv.override {
-                nixVersions = pkgs.nixVersions // { nixComponents_git = pkgs.nixVersions.nixComponents_2_35; };
-              }
-            else
-              pkgs.devenv;
+        let pkgs = nixpkgs.legacyPackages.${system};
         in {
           templates-check = {
             type = "app";
-            program = "${pkgs.callPackage ./pkgs/templates-check.nix { inherit devenv; cli = self.packages.${system}.cli; }}/bin/templates-check";
+            program = "${pkgs.callPackage ./pkgs/templates-check.nix { devenv = self.lib.devenv pkgs; cli = self.packages.${system}.cli; }}/bin/templates-check";
             meta.description = "Scaffold every template with a real devenv and evaluate it (needs network)";
           };
         });
