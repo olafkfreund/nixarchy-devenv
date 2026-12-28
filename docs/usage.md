@@ -147,6 +147,8 @@ the list.
 - **git init** is on unless you turn it off, and it does nothing inside an
   existing repository. The cloud template always runs it, so the switch is
   greyed out there.
+- **Add agent files** is off by default, and shown only for the templates that
+  have them. See [Agent files](#agent-files).
 - **Allow automatic activation** is off by default. Turn it on and the
   environment activates when you `cd` in. Leave it off and you use
   <kbd>enter</kbd> or `devenv shell`.
@@ -154,6 +156,28 @@ the list.
   the network once, takes a while, and writes `devenv.lock`. Commit
   `devenv.nix`, `devenv.yaml` and `devenv.lock`: the lock is what makes the
   project reproducible.
+
+### Agent files
+
+React, Node.js, TypeScript, Frontend web, Backend web, Python, Go and Rust can
+start with files that tell a coding agent how the project works. Turn on **Add
+agent files** in the form, or use `--agents`:
+
+```console
+$ nixarchy-devenv new --agents --parent ~/Source --name api python
+```
+
+| File | What it does |
+| --- | --- |
+| `AGENTS.md` | Says that tools come from `devenv.nix`, how to run them, and the stack's own commands. |
+| `CLAUDE.md` | Points Claude Code at `AGENTS.md`. |
+| `.mcp.json` | Names devenv's own MCP server, `devenv mcp`. It searches packages and options, and lists, starts and stops the project's processes. It needs no extra package and no credential. |
+| `.claude/skills/devenv/SKILL.md` | Shows how to add a package, script, service or process. |
+
+They are ordinary files: edit or delete them as you like. `--agents` works only
+with `new`, which creates the directory. `init` refuses it, so it can never
+overwrite an `AGENTS.md` you already have. The cloud templates bring their own
+agent files.
 
 ### Android
 

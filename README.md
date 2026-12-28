@@ -49,6 +49,7 @@ that the plugin calls:
 ```console
 $ nixarchy-devenv help
 $ nixarchy-devenv new --parent ~/Source --name api python
+$ nixarchy-devenv new --agents --parent ~/Source --name web frontend   # with AGENTS.md, a skill and MCP
 $ nixarchy-devenv init --allow rust          # in the current directory
 $ nixarchy-devenv list --json --root ~/Source
 ```
