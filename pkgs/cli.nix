@@ -83,6 +83,8 @@ let
       mkdir -p $out/presets $out/preset-packages
       cp ${./scaffold.sh} $out/scaffold.sh
       chmod +x $out/scaffold.sh
+      # The sandbox has no /usr/bin/env, and nothing else patches this copy.
+      patchShebangs $out/scaffold.sh
       cp ${index} $out/templates.json
       ${lib.optionalString secretScaffold ''
         cp ${secretScaffoldFile} $out/secret-scaffold.nix
