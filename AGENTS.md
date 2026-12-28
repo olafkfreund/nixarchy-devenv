@@ -1,8 +1,7 @@
 # AGENTS.md
 
 Instructions for any AI agent working in this repository: Claude Code, Codex, Copilot,
-Gemini or others. `CLAUDE.md` and `.github/copilot-instructions.md` point here. This
-file is the single source. When anything disagrees with it, this file wins.
+Gemini or others. `CLAUDE.md` points here. This file is the single source. When anything disagrees with it, this file wins.
 
 ## What this repository is
 
@@ -178,8 +177,8 @@ the sibling plugins (distrobox, microvm, podman):
   Listing never locks.
 - **Lists read through a QObject `var` property are Qt sequence wrappers, not JS
   arrays.** Check `length`, not `Array.isArray`.
-- **The surfaces are keep-loaded.** `open()` resets the view and then focuses
-  whatever belongs to the *final* mode, via `Qt.callLater`. It never touches the
+- **The bar widget loads with the shell; the menu loads on its first open.**
+  Every `open()` resets the view and then focuses whatever belongs to the *final* mode, via `Qt.callLater`. It never touches the
   stream or the log.
 - **Nothing polls while every surface is closed.** The bar's slow poll for the
   glyph is the only exception.
