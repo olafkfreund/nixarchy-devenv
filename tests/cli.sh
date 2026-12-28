@@ -22,7 +22,7 @@ mkdir -p "$HOME" "$XDG_DATA_HOME/devenv"
 # devenv or nix. "No devenv" has to mean no devenv, and nothing here may reach
 # the network or the real trust database.
 mkdir -p "$root/bin"
-for c in bash env git cat grep sed jq mktemp readlink dirname rm mkdir mv sleep touch ln sort uniq wc sha256sum stat uname; do
+for c in bash env ls git cat grep sed jq mktemp readlink dirname rm mkdir mv sleep touch ln sort uniq wc sha256sum stat uname; do
   ln -s "$(command -v "$c")" "$root/bin/$c"
 done
 base_path="$root/bin"
@@ -294,6 +294,40 @@ expect 3 "new without devenv cleans up" -- "$cli" new --parent "$p" --name gone 
 [ ! -e "$p/gone" ] || bad "new: failed create removes its directory"
 expect 1 "new unknown template creates nothing" -- with_devenv "$cli" new --parent "$p" --name nt nope
 [ ! -e "$p/nt" ] || bad "new: unknown template creates no directory"
+
+# ---- new --agents -------------------------------------------------------------
+
+p=$(fresh)
+[ -z "$(ls -A "$HOME/src/t" | grep -E '^(AGENTS.md|CLAUDE.md|\.mcp\.json|\.claude)$')" ] || bad "new without --agents: no agent files"
+for t in python:Python go:Go rust:Rust react:JavaScript frontend:Web; do
+  a="$p/${t%%:*}"
+  expect 0 "new --agents ${t%%:*}" -- with_devenv "$cli" new --agents --no-git --parent "$p" --name "${t%%:*}" "${t%%:*}"
+  grep -q '^# Working in this project' "$a/AGENTS.md" || bad "new --agents ${t%%:*}: shared rules"
+  grep -q "^## ${t#*:}" "$a/AGENTS.md" || bad "new --agents ${t%%:*}: stack section"
+  [ "$(cat "$a/CLAUDE.md")" = "@AGENTS.md" ] || bad "new --agents ${t%%:*}: CLAUDE.md"
+  jq -e '.mcpServers.devenv | .command == "devenv" and .args == ["mcp"]' "$a/.mcp.json" >/dev/null || bad "new --agents ${t%%:*}: .mcp.json"
+  grep -q '^name: devenv$' "$a/.claude/skills/devenv/SKILL.md" || bad "new --agents ${t%%:*}: skill"
+  [ -w "$a/AGENTS.md" ] || bad "new --agents ${t%%:*}: files are writable"
+done
+
+# mine is the personal template the init tests made.
+for t in java cloud omarchy-plugin mine; do
+  expect 1 "new --agents refused for $t" -- with_devenv "$cli" new --agents --parent "$p" --name "no-$t" "$t"
+  grep -q 'no agent files' "$root/err" || bad "new --agents $t: says why"
+  [ ! -e "$p/no-$t" ] || bad "new --agents $t: creates no directory"
+done
+
+d=$(fresh)
+expect 1 "init --agents refused" -- with_devenv bash -c "cd '$d' && '$cli' init --agents python"
+[ -z "$(ls -A "$d")" ] || bad "init --agents: writes nothing"
+
+mkdir "$p/there" && echo mine >"$p/there/AGENTS.md"
+expect 2 "new --agents into existing" -- with_devenv "$cli" new --agents --parent "$p" --name there python
+[ "$(cat "$p/there/AGENTS.md")" = mine ] || bad "new --agents into existing: content kept"
+
+expect 4 "new --agents, init wrote AGENTS.md" -- with_devenv env STUB_INIT_AGENTS=1 "$cli" new --agents --parent "$p" --name clash python
+grep -q 'could not write AGENTS.md' "$root/err" || bad "new --agents clash: names the file"
+[ ! -e "$p/clash" ] || bad "new --agents clash: removes its directory"
 
 # ---- list ---------------------------------------------------------------------
 

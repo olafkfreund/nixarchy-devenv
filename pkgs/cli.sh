@@ -97,8 +97,9 @@ cmd_help() {
 
   nixarchy-devenv init [--allow] [--no-git] <template> [provider...]
       scaffold the current directory
-  nixarchy-devenv new [--allow] [--no-git] --parent DIR --name NAME <template> [provider...]
-      create DIR/NAME and scaffold it
+  nixarchy-devenv new [--allow] [--no-git] [--agents] --parent DIR --name NAME <template> [provider...]
+      create DIR/NAME and scaffold it; --agents adds AGENTS.md, CLAUDE.md,
+      .mcp.json and a devenv skill, for the templates that have them
   nixarchy-devenv list --json [--root DIR]...
   nixarchy-devenv templates --json
   nixarchy-devenv status --json DIR
@@ -164,6 +165,7 @@ cmd_init() {
     case "$1" in
       --allow) allow=1 ;;
       --no-git) git=0 ;;
+      --agents) die 1 "--agents only works with 'new', which starts from an empty directory." ;;
       -*) die 1 "unknown option $1" ;;
       *) break ;;
     esac
@@ -300,11 +302,28 @@ EOF
   fi
 }
 
+# Only ever run in the directory cmd_new has just made. No-clobber, so a file
+# devenv init wrote is a refusal and not a loss. set -e is off here (cmd_new
+# calls this on the left of ||), hence a die on every write.
+write_new() {
+  local dest=$1
+  shift
+  (set -C && cat "$@" >"$dest") || die 4 "could not write $dest: devenv init may already have written one."
+}
+write_agents() {
+  write_new AGENTS.md "$share/agents/common.md" "$share/agents/$1.md"
+  write_new CLAUDE.md <(echo "@AGENTS.md")
+  write_new .mcp.json "$share/agents/mcp.json"
+  mkdir .claude .claude/skills .claude/skills/devenv || die 4 "could not create .claude/skills/devenv."
+  write_new .claude/skills/devenv/SKILL.md "$share/agents/skill.md"
+}
+
 cmd_new() {
-  local flags=() parent="" name=""
+  local flags=() parent="" name="" agents=0 stack=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --allow | --no-git) flags+=("$1") ;;
+      --agents) agents=1 ;;
       --parent) parent=${2:-}; shift ;;
       --name) name=${2:-}; shift ;;
       -*) die 1 "unknown option $1" ;;
@@ -313,7 +332,7 @@ cmd_new() {
     shift
   done
   [ -n "$parent" ] && [ -n "$name" ] && [ $# -ge 1 ] ||
-    die 1 "usage: nixarchy-devenv new [--allow] [--no-git] --parent DIR --name NAME <template> [provider...]"
+    die 1 "usage: nixarchy-devenv new [--allow] [--no-git] [--agents] --parent DIR --name NAME <template> [provider...]"
   [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] ||
     die 1 "project names are letters, digits, '.', '_' and '-', starting with a letter, digit or '_'."
   parent=$(expand_root "$parent")
@@ -322,12 +341,19 @@ cmd_new() {
   local dir="$parent/$name"
   [ ! -e "$dir" ] && [ ! -L "$dir" ] || die 2 "$dir already exists. Pick another name, or run init inside it."
   [ -n "$(template_field "$1" kind)" ] || { cmd_help >&2; die 1 "no template '$1'."; }
+  if [ "$agents" = 1 ]; then
+    stack=$(template_field "$1" agents)
+    [ -n "$stack" ] || die 1 "'$1' has no agent files, so --agents cannot be honoured."
+  fi
 
   mkdir "$dir" || die 4 "could not create $dir."
   # The directory is ours until init succeeds, so a failed create takes it
   # away again rather than leaving a half-project that blocks the retry.
   local rc=0
-  (cd "$dir" && cmd_init "${flags[@]}" "$@") || rc=$?
+  (
+    cd "$dir" && cmd_init "${flags[@]}" "$@" || exit
+    if [ -n "$stack" ]; then write_agents "$stack"; fi
+  ) || rc=$?
   if [ "$rc" != 0 ]; then
     rm -rf -- "$dir"
     die "$rc" "creating $dir failed; removed the partial directory."

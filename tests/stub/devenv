@@ -40,6 +40,8 @@ YAML
   fi
   if [ "${STUB_INIT_NIXPKGS:-}" = 1 ]; then printf 'nixpkgs:\n  allow_broken: false\n' >>devenv.yaml; fi
     printf '.devenv*\n' >.gitignore
+    # STUB_INIT_AGENTS=1: a future init that writes its own AGENTS.md.
+    if [ "${STUB_INIT_AGENTS:-}" = 1 ]; then echo upstream >AGENTS.md; fi
     ;;
   processes)
     case "${STUB_PROCESSES:-stopped}" in
