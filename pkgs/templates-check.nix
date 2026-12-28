@@ -68,6 +68,8 @@ writeShellApplication {
         args=()
         extra=("$(jq -r --arg id "$id" '.[] | select(.id == $id) | .providers[0]' <<<"$index")")
       fi
+      agents=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .agents // empty' <<<"$index")
+      if [ -n "$agents" ]; then args+=(--agents); fi
       printf '%-12s ' "$id"
       if ! iso nixarchy-devenv new "''${args[@]}" --parent "$root/p" --name "$id" "$id" "''${extra[@]}" >"$root/$id.log" 2>&1; then
         echo "FAIL (scaffold)"; sed 's/^/    /' "$root/$id.log" | tail -20; failed+=("$id"); continue
@@ -131,6 +133,36 @@ writeShellApplication {
         esac
         if ! (cd "$project" && iso devenv shell -- ./scripts/validate) >>"$root/$id.log" 2>&1; then
           echo "FAIL (scaffold validate)"; tail -30 "$root/$id.log" | sed 's/^/    /'; failed+=("$id"); continue
+        fi
+      fi
+      if [ -n "$agents" ]; then
+        if ! { [ -s "$project/AGENTS.md" ] && [ -s "$project/CLAUDE.md" ] &&
+          [ -s "$project/.claude/skills/devenv/SKILL.md" ] &&
+          jq -e '.mcpServers.devenv.command' "$project/.mcp.json" >/dev/null; }; then
+          echo "FAIL (agent files)"; failed+=("$id"); continue
+        fi
+        # The file is the same for every template, so one real handshake is
+        # enough: start what .mcp.json names, and hold stdin open until it answers.
+        if [ "$id" = python ]; then
+          mapfile -t mcp < <(jq -r '.mcpServers.devenv | .command, .args[]' "$project/.mcp.json")
+          answer="$root/$id.mcp"
+          : >"$answer"
+          # shellcheck disable=SC2094  # polling the answer is the point
+          (
+            cd "$project"
+            {
+              echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"templates-check","version":"1"}}}'
+              echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+              echo '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+              for _ in $(seq 60); do
+                if jq -e 'select(.id == 2)' "$answer" >/dev/null 2>&1; then break; fi
+                sleep 1
+              done
+            } | iso timeout 90 "''${mcp[@]}" >>"$answer" 2>>"$root/$id.log"
+          ) || true
+          if ! jq -e 'select(.id == 2) | .result.tools | length > 0' "$answer" >/dev/null 2>&1; then
+            echo "FAIL (mcp)"; tail -20 "$root/$id.log" | sed 's/^/    /'; failed+=("$id"); continue
+          fi
         fi
       fi
       # flutter stands in for dart through `package`; prove it is on PATH.
