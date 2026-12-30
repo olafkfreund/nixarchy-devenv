@@ -70,7 +70,7 @@ jq -e 'map(select(.id as $id | ["cpp", "go", "python", "rust"] | index($id))) | 
   bad "templates: language presets carry the secret scaffold"
 jq -e 'map(select(.id as $id | ["frontend", "backend"] | index($id))) | length == 2 and all(.[]; .secretScaffold == true) and all(.[]; .group == "Web")' "$root/out" >/dev/null ||
   bad "templates: web presets carry the secret scaffold"
-jq -e 'map(select(.id == "local-ai"))[0] | .group == "AI" and .shellPackages == ["pkgs.ollama", "pkgs.llama-cpp", "pkgs.nvtopPackages.full", "pkgs.pciutils", "pkgs.clinfo"]' "$root/out" >/dev/null ||
+jq -e 'map(select(.id == "local-ai"))[0] | .group == "AI" and .shellPackages == ["pkgs.llama-cpp", "pkgs.nvtopPackages.full", "pkgs.pciutils", "pkgs.clinfo"]' "$root/out" >/dev/null ||
   bad "templates: local-ai package metadata"
 jq -e 'map(select(.id == "ai-providers"))[0] | .group == "AI" and .shellPackages == ["pkgs.curl", "pkgs.jq"]' "$root/out" >/dev/null ||
   bad "templates: ai-providers package metadata"
@@ -192,9 +192,10 @@ fi
 
 dai=$(fresh)
 expect 0 "init local-ai" -- with_devenv bash -c "cd '$dai' && '$cli' init --no-git local-ai"
-grep -q '^  packages = \[ pkgs.git \] ++ \[ pkgs.ollama pkgs.llama-cpp pkgs.nvtopPackages.full pkgs.pciutils pkgs.clinfo \];' "$dai/devenv.nix" ||
+grep -q '^  packages = \[ pkgs.git \] ++ \[ pkgs.llama-cpp pkgs.nvtopPackages.full pkgs.pciutils pkgs.clinfo \];' "$dai/devenv.nix" ||
   bad "init local-ai: shell packages rendered"
 grep -q '^  languages.python = {' "$dai/devenv.nix" || bad "init local-ai: Python enabled"
+grep -q '^  services.ollama.enable = true;' "$dai/devenv.nix" || bad "init local-ai: Ollama service enabled"
 
 dai=$(fresh)
 expect 0 "init ai-providers" -- with_devenv bash -c "cd '$dai' && '$cli' init --no-git ai-providers"

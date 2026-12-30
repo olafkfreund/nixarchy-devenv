@@ -118,10 +118,10 @@ with pinned Prettier and ESLint commands. Add the framework and package
 manifest that fits the project; the templates do not choose Vite, Next, Astro,
 Express, Fastify, or a database for you.
 
-The **Local AI** preset adds Python/uv, Ollama, llama.cpp, GPU/OpenCL
-diagnostics and PCI inspection. It does not start a model service, download
-weights, or configure NixOS GPU drivers. The **AI providers** preset adds
-Python/uv with curl and jq; add the provider SDKs your project needs with
+The **Local AI** preset adds Python/uv, llama.cpp, GPU/OpenCL diagnostics, PCI
+inspection, and an Ollama server that <kbd>s</kbd> starts and stops. It downloads
+no weights by itself and does not configure NixOS GPU drivers. The **AI
+providers** preset adds Python/uv with curl and jq; add the provider SDKs your project needs with
 `uv add` so their versions live in the project's `pyproject.toml`.
 
 The **Omarchy plugin** starter creates a manifest, QML entry point, JavaScript

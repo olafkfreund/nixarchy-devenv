@@ -100,7 +100,7 @@ writeShellApplication {
           ;;
       esac
       case "$id" in
-        local-ai) expected_packages='pkgs.ollama pkgs.llama-cpp pkgs.nvtopPackages.full pkgs.pciutils pkgs.clinfo' ;;
+        local-ai) expected_packages='pkgs.llama-cpp pkgs.nvtopPackages.full pkgs.pciutils pkgs.clinfo' ;;
         ai-providers) expected_packages='pkgs.curl pkgs.jq' ;;
         *) expected_packages="" ;;
       esac
