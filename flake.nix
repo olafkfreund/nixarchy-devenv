@@ -69,9 +69,6 @@
           };
         };
 
-      # nixpkgs' devenv, repaired where it needs it (#67); nixarchy uses it too.
-      lib.devenv = import ./pkgs/devenv.nix;
-
       packages = forAll (system:
         let pkgs = nixpkgs.legacyPackages.${system};
         in rec {
@@ -85,7 +82,7 @@
         in {
           templates-check = {
             type = "app";
-            program = "${pkgs.callPackage ./pkgs/templates-check.nix { devenv = self.lib.devenv pkgs; cli = self.packages.${system}.cli; }}/bin/templates-check";
+            program = "${pkgs.callPackage ./pkgs/templates-check.nix { cli = self.packages.${system}.cli; }}/bin/templates-check";
             meta.description = "Scaffold every template with a real devenv and evaluate it (needs network)";
           };
         });
