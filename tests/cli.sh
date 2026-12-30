@@ -436,6 +436,14 @@ jq -e '.detail | test("Connection refused")' "$root/out" >/dev/null ||
 expect 0 "status: a row with no restart count" -- with_devenv env STUB_PROCESSES=malformed "$cli" status --json "$S"
 jq -e '.state == "unknown" and (.processes == [])' "$root/out" >/dev/null ||
   bad "status: a line carrying restarts: with no number is unknown, never running"
+# A process that listens on a port has the ports on its row (#75).
+expect 0 "status: rows with ports" -- with_devenv env STUB_PROCESSES=ports "$cli" status --json "$S"
+jq -e '.state == "running" and (.processes == [{name: "ollama", status: "ready"}, {name: "proxy", status: "ready"}])' "$root/out" >/dev/null ||
+  bad "status: a process with ports is running"
+for kind in badports trailing; do
+  expect 0 "status: $kind" -- with_devenv env STUB_PROCESSES=$kind "$cli" status --json "$S"
+  jq -e '.state == "unknown" and (.processes == [])' "$root/out" >/dev/null || bad "status: $kind is unknown, never running"
+done
 expect 0 "status hang" -- with_devenv env STUB_PROCESSES=hang NIXARCHY_DEVENV_STATUS_TIMEOUT=1 "$cli" status --json "$S"
 jq -e '.state == "unknown"' "$root/out" >/dev/null || bad "status: a hang is unknown"
 expect 0 "status fail" -- with_devenv env STUB_PROCESSES=fail "$cli" status --json "$S"
@@ -567,6 +575,8 @@ done
 [ -d "$R/root/plain" ] || bad "remove: no devenv.nix: nothing may be deleted"
 expect 2 "remove: running" -- with_devenv env STUB_PROCESSES=running "$cli" remove --tier files --confirm "$p" --ident "$d" --root "$R/root" "$p"
 untouched "$p" "running"
+expect 2 "remove: running with ports" -- with_devenv env STUB_PROCESSES=ports "$cli" remove --tier files --confirm "$p" --ident "$d" --root "$R/root" "$p"
+untouched "$p" "running with ports"
 expect 2 "remove: unknown" -- with_devenv env STUB_PROCESSES=hang NIXARCHY_DEVENV_STATUS_TIMEOUT=1 "$cli" remove --tier files --confirm "$p" --ident "$d" --root "$R/root" "$p"
 untouched "$p" "unknown"
 expect 2 "remove: a crashed manager" -- with_devenv env STUB_PROCESSES=crashed "$cli" remove --tier files --confirm "$p" --ident "$d" --root "$R/root" "$p"
