@@ -124,6 +124,8 @@ Revert the pull requests. The post can be edited or deleted, but people may alre
   environment counts in the captures include that hidden project.
 - Step 2: the recording ends when the new project is listed. The old one went on into `devenv shell`.
 - Step 3: `docs/usage.md` and `README.md` already describe the three features, so they do not change.
+- Post: "lists every devenv project you have" becomes "lists the devenv projects in your source folders,
+  and any you allowed elsewhere" (codex-diff r1 F1). The rest of the approved text is unchanged.
 
 ## Evidence
 
@@ -133,9 +135,13 @@ Revert the pull requests. The post can be edited or deleted, but people may alre
 - 2: `du -sh docs/img` → 2.1M; every still and a frame sheet of the recording looked at
 - 2: <kbd>s</kbd> pressed in the live menu on that server → HTTP 200 before, no answer 1 s after, and the row reads "no processes running"
 - 3: 7537ee8
+- 3: 1f15520
+- O1: docs/index.md
+- O2: docs/img/agents.png
 - 3: `nix flake check` → all checks passed
 - 4: olafkfreund/nixarchy#2478
 
 ## Review triage
 
-None yet.
+- codex-diff r1: 1 finding
+- codex-diff r1 F1 "every devenv project you have" is not true: only projects under the roots, three levels deep, and allowed ones => fixed (1f15520)
