@@ -35,6 +35,90 @@ dispatches to that CLI. nixarchy keeps only the shell hook and the cache
 nixarchy. The user guide is [`docs/usage.md`](docs/usage.md). The design is in
 `intent/`, `spec/` and `plan/`.
 
+## Installing, configuring and using it
+
+For an agent asked to set this up or use it on someone's machine. The rest of this
+file is about changing the code. The full guide is [`docs/usage.md`](docs/usage.md).
+
+### Install
+
+There are three pieces: the plugin folder, the `nixarchy-devenv` command, and the key.
+Check what is already there first:
+
+```bash
+omarchy plugin list                 # is nixarchy.devenv there, and enabled?
+command -v nixarchy-devenv devenv   # the command, and devenv itself
+```
+
+- **nixarchy:** the plugin, command, key and menu row are on by default. Only devenv
+  may be missing: `nixarchy-service-enable devenv && nixarchy apply`.
+- **Another NixOS or Home Manager setup:** add the flake input
+  `github:olafkfreund/nixarchy-devenv`, then:
+  - put `packages.<system>.cli` in `environment.systemPackages` or `home.packages`;
+  - import `homeManagerModules.default` for the key. Set it with
+    `programs.nixarchy-devenv.keybinding` (default `"SUPER + ALT + E"`, `null` for none);
+  - add the plugin folder with `omarchy plugin add`, as below.
+    (`programs.nixarchy.plugins.devenv.src` exists only on nixarchy.)
+- **Without a Nix configuration:**
+  ```bash
+  omarchy plugin add https://github.com/olafkfreund/nixarchy-devenv
+  nix profile install github:olafkfreund/nixarchy-devenv#cli
+  cp ~/.config/omarchy/plugins/nixarchy.devenv/devenv-binds.lua ~/.config/hypr/
+  ```
+
+If `omarchy plugin list` shows it as disabled, run
+`omarchy plugin enable nixarchy.devenv` once. Off nixarchy, also load the key by adding
+this to `~/.config/hypr/bindings.lua` (`pcall`, never a bare `require`):
+
+```lua
+pcall(require, "hypr.devenv-binds")
+```
+
+Verify with `nixarchy-devenv help`, then open the menu once and run
+`omarchy-shell shell call nixarchy.devenv status ''`, which prints the dependencies,
+roots, counts and last error. `unknown` means the menu is not loaded: the plugin is
+disabled, or the menu has not been opened since the shell started. The command must be
+on the **shell's** PATH, not only the terminal's.
+
+### Configure
+
+The user sets these in Setup > Plugins. They are stored on the `nixarchy.devenv` entry
+under `.bar.layout` in `~/.config/omarchy/shell.json`; back that file up before
+editing it.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `projectRoots` | `~/Source:~/Projects` | Folders to search, separated by `:`. New projects go in the first. |
+| `refreshIntervalSec` | `60` | How often the bar re-reads the roots. |
+| `terminalEditor` | `""` | The editor `e` opens. Empty means `$EDITOR`, then `nvim`. |
+| `hideWhenEmpty` | `false` | Hide the bar icon when there is nothing to list. |
+
+Personal templates go in `~/.config/nixarchy-devenv/templates/<id>/`, each with a
+`template.json` (`"version": 1`) and a `devenv.nix`.
+
+### Use
+
+The user presses `SUPER + ALT + E`, and `?` there lists every key. An agent uses the
+command:
+
+```bash
+nixarchy-devenv help                                       # template ids and usage
+nixarchy-devenv new --parent ~/Source --name api python    # create ~/Source/api
+nixarchy-devenv new --agents --parent ~/Source --name web react  # plus agent files
+nixarchy-devenv init rust                                  # scaffold the current directory
+nixarchy-devenv list --json --root ~/Source                # environments and warnings
+nixarchy-devenv status --json ~/Source/api                 # one project's processes
+```
+
+Inside a project, use devenv directly: `devenv shell -- <command>`, `devenv up -d`,
+`devenv processes down`, `devenv update`.
+
+- Pass `--allow`, or run `devenv allow`, only when the user asks for automatic
+  activation: a `devenv.nix` is code that runs on `cd`.
+- Leave removal to the user, in the panel (`x`), unless they ask for it. If
+  `nixarchy-devenv remove` refuses, report why; never fall back to `rm -rf`.
+- Exit codes: 0 ok, 1 usage, 2 refused, 3 missing dependency, 4 a command it ran failed.
+
 ## Layout
 
 | Path | Owns |
