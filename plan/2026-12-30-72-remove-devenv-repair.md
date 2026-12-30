@@ -124,6 +124,7 @@ Revert the PR here first, then the ones in `nixos_config` and nixarchy.
 - 3: `nix flake check` and `nix flake check --all-systems --no-build` → exit 0
 - O1: steps 1 and 2 above → both use nixpkgs' own `devenv`
 - O2: `grep -rn 'pkgs/devenv.nix\|lib\.devenv' flake.nix pkgs AGENTS.md README.md docs` → nothing found
+- O3: `nix run .#templates-check` with nixpkgs 0a961f2b (nixarchy's main) → all 27 templates scaffold and evaluate, allow list unchanged
 
 ## Review triage
 
