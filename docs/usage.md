@@ -247,11 +247,26 @@ configuration just to claim SecretSpec support.
 
 ### AI projects
 
-Choose **Local AI** for a Python/uv project with Ollama, llama.cpp, `nvtop`,
-PCI and OpenCL diagnostics. It provides clients and diagnostics only: it does
-not enable a service, download model weights, or configure NixOS GPU drivers.
-Install Python model libraries in the project with uv, and do machine-level GPU
+Choose **Local AI** for a Python/uv project with its own Ollama server,
+llama.cpp, `nvtop`, PCI and OpenCL diagnostics. Install Python model libraries in
+the project with uv. It does not configure NixOS GPU drivers; do machine-level GPU
 setup separately.
+
+<kbd>s</kbd> starts and stops the project's Ollama. No model comes with it: pull
+one from a shell in the project while the server runs.
+
+```console
+$ ollama pull qwen3:0.6b
+```
+
+- **Beside a system-wide Ollama**, the project's server takes the next free port,
+  and `ollama` in the project's shell uses it. A shell opened while the project's
+  server is stopped uses the system's.
+- **Models are stored per project**, in `.devenv/state/ollama/models`. "Remove
+  devenv files" keeps them. To share one folder between projects, set
+  `services.ollama.modelsDir` in `devenv.nix`.
+- **For a GPU**, set `services.ollama.package` to `pkgs.ollama-cuda`,
+  `pkgs.ollama-rocm` or `pkgs.ollama-vulkan`.
 
 Choose **AI providers** for hosted API work. It provides Python/uv, `curl` and
 `jq`; add only the SDKs the project uses, for example `uv add openai` or
@@ -264,7 +279,7 @@ $ secret-run --only OPENAI_API_KEY -- python your_client.py
 ```
 
 Neither template creates credentials, provider configuration, automatic
-activation, or a hosted/local model service.
+activation, or a hosted model service.
 
 ### Omarchy and NixOS projects
 
