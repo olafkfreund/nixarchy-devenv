@@ -46,12 +46,13 @@ setup() {
   local demo
   demo=$(mktemp -d "$HOME/Projects/devenv-demo.XXXX")
   made root "$demo"
-  nixarchy-devenv new --no-git --parent "$demo" --name demo-api python >/dev/null
+  nixarchy-devenv new --no-git --agents --parent "$demo" --name demo-api python >/dev/null
   nixarchy-devenv new --parent "$demo" --name demo-web typescript >/dev/null
   nixarchy-devenv new --no-git --parent "$demo" --name demo-mobile flutter >/dev/null
   nixarchy-devenv new --no-git --parent "$demo" --name demo-svc go >/dev/null
-  # A process, so the start button and the running state have something to show.
-  sed -i 's|^  # processes.dev.exec.*|  processes.server.exec = "sleep 3600";|' "$demo/demo-svc/devenv.nix"
+  # A process with a port, so the start button and the running state have
+  # something to show. devenv takes the next free port if 8080 is in use.
+  sed -i 's|^  # processes.dev.exec.*|  processes.server.ports.http.allocate = 8080;\n  processes.server.exec = "${pkgs.python3}/bin/python3 -m http.server --bind 127.0.0.1 ${toString config.processes.server.ports.http.value}";|' "$demo/demo-svc/devenv.nix"
   nixarchy-devenv new --parent "$demo" --name demo-infra cloud aws gcp >/dev/null
   # Filled dots: two of them allowed, and revoked again on teardown.
   (cd "$demo/demo-api" && devenv allow >/dev/null) && made allowed "$demo/demo-api"
