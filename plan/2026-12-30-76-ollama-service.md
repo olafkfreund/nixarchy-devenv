@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 issue: 76
 tiers:
   1: "standard — one parsing pattern in the CLI, with new tests against the stub"
