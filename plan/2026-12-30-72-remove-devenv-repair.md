@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 issue: 72
 tiers:
   1: "light — one option default in nixarchy, covered by its CI"
