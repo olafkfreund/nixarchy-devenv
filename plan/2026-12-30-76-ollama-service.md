@@ -17,13 +17,15 @@ files:
   - docs/usage.md
   - README.md
   - manifest.json
+  - AGENTS.md
   - plan/2026-12-30-76-ollama-service.md
 dependencies: []
 ---
 
 # Plan: Ollama as a service, and status for processes with ports
 
-One branch, one PR, one commit per step. The manager does every step. Closes #75 and #76.
+One branch, one PR, one commit per step. The manager does every step. The PR closes
+#75 and refers to #76, which closes after the release.
 
 ## Why
 
@@ -46,8 +48,12 @@ One branch, one PR, one commit per step. The manager does every step. Closes #75
 
 **Status (#75).** The pattern accepts an optional `ports:` part, in the only form devenv
 prints: `ports: name:number`, with more separated by commas. The rest stays strict.
-Removal is not weakened: it is refused both for "running" and for "unknown", and its code
-does not change. That is why this is routine work and not heavy.
+
+**Routine or heavy: the owner decides.** `remove` reads this status before it deletes, and
+`AGENTS.md` counts the removal checks as heavy work. This plan treats the change as routine:
+it can only turn "unknown" into "running", `remove` refuses both, and `remove` itself does not
+change. A new test holds that. The plan review disagreed and asked for the heavy workflow
+(intent, spec and plan, each approved). Approving this plan accepts the routine path.
 
 **Template (#76).** `local-ai` gets `services.ollama.enable = true;` and loses `pkgs.ollama`
 from its packages, because the service adds it. It names no model, so creating or starting a
@@ -81,35 +87,40 @@ still starts none by itself: only <kbd>s</kbd> or `devenv up` does.
 
 | Outcome | Proven by | When |
 |---|---|---|
-| O1 a process with ports reads as running and can be stopped | new CLI tests, and a real `devenv` with Ollama: up, status, down, status | pre-merge |
+| O1 a process with ports reads as running and can be stopped | new CLI tests, and a real `devenv` with Ollama: up, status, down, status; `remove` still refuses it | pre-merge |
 | O2 other forms stay unknown | the existing malformed test plus two new ones | pre-merge |
-| O3 a new Local AI project runs its own Ollama | `templates-check local-ai`, and a real run beside the system's Ollama | pre-merge |
+| O3 a new Local AI project runs its own Ollama | `templates-check local-ai`, and the real run described in step 2 | pre-merge |
 | O4 v1.3.0 is published | the release page | post-merge |
 
 ## Steps
 
 1. `pkgs/cli.sh`, `cmd_status`: accept the optional `ports:` part and update the comment.
    `tests/stub/devenv` and `tests/cli.sh`: one port, two ports, and two malformed lines (a port
-   without a number, and text after the count) → verify that the new port tests fail with the
-   old pattern and pass with the new one.
+   without a number, and text after the count); and `remove` on a project with a port row exits 2
+   and leaves the folder intact. `AGENTS.md`: the rule about process rows names the optional
+   ports → verify that the new port tests fail with the old pattern and pass with the new one.
    Deps: none
    Traps: anything unrecognised must read as "unknown", never "running".
    Skills: none
 2. `data/templates.nix`, `local-ai`: the service in, `pkgs.ollama` out, the note rewritten.
    `tests/cli.sh` and `pkgs/templates-check.nix`: the package lists they expect.
-   `docs/usage.md` and `README.md`: the Local AI paragraphs → verify with `templates-check`
-   and the real run of O3.
+   `docs/usage.md` and `README.md`: the Local AI paragraphs. `tests/cli.sh` also checks that
+   the created `devenv.nix` has `services.ollama.enable = true;` → verify with `templates-check`,
+   and with a real run beside the system's Ollama: `OLLAMA_HOST` in the project's shell names
+   another port than the system's; that port answers `/api/version`; after <kbd>s</kbd>'s stop
+   command it no longer answers, and the system's still does.
    Deps: 1
    Traps: a preset holds only devenv option lines, and never `packages =`.
    Skills: none
-3. `manifest.json`: version 1.3.0 → verify with `nix flake check`.
+3. `manifest.json`: version 1.3.0 → verify with
+   `jq -e '.version == "1.3.0"' manifest.json` and `nix flake check`.
    Deps: 1, 2
    Traps: none
    Skills: none
 
 ## Post-merge
 
-1. Tag and publish v1.3.0 on the merge commit.
+1. Tag and publish v1.3.0 on the merge commit, then close #76.
 2. nixarchy pins this repository by commit, so it gets this when its pin moves. The owner's
    `nixos_config` also has its own pin, which step 2 of the plan for #72 removes.
 
@@ -139,4 +150,9 @@ None yet.
 
 ## Review triage
 
-None yet.
+- codex-plan r1: 5 findings
+- codex-plan r1 F1 [blocker] step 1 feeds the removal check, so it needs the heavy workflow => rejected: it can only turn "unknown" into "running", and removal refuses both; the test it asked for is in step 1, and the owner decides with the approval
+- codex-plan r1 F2 the process-row rule in AGENTS.md is not updated => fixed (plan/2026-12-30-76-ollama-service.md)
+- codex-plan r1 F3 the O3 check can pass against the system's Ollama => fixed (plan/2026-12-30-76-ollama-service.md)
+- codex-plan r1 F4 nix flake check does not prove the version => fixed (plan/2026-12-30-76-ollama-service.md)
+- codex-plan r1 F5 closing #76 at merge comes before the release => fixed (plan/2026-12-30-76-ollama-service.md)
