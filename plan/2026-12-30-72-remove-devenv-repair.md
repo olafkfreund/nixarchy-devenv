@@ -120,6 +120,10 @@ Revert the PR here first, then the ones in `nixos_config` and nixarchy.
 ## Evidence
 
 - 1: `nix eval …services.devenv.package.default.drvPath` on nixarchy's reference system → the same before and after; merged as olafkfreund/nixarchy#2466
+- 2: `cmp` of the derivations of p620, razer and p510 before and after → only the `nixos-version` label and what refers to it differ, `devenv` is the same; merged as olafkfreund/nixos_config#4006
+- 3: `nix flake check` and `nix flake check --all-systems --no-build` → exit 0
+- O1: steps 1 and 2 above → both use nixpkgs' own `devenv`
+- O2: `grep -rn 'pkgs/devenv.nix\|lib\.devenv' flake.nix pkgs AGENTS.md README.md docs` → nothing found
 
 ## Review triage
 

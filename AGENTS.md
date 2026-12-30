@@ -293,8 +293,7 @@ issue number.
 
 ## Known follow-ups
 
-- Remove `pkgs/devenv.nix` once the nixpkgs that nixarchy pins has both upstream
-  fixes for devenv 2.4.0 (#72).
+- None.
 
 Prune this list when an item lands. Items stayed here after shipping before, and a
 roadmap nobody prunes starts describing the past.
