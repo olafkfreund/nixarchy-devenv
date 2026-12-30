@@ -172,8 +172,9 @@ the sibling plugins (distrobox, microvm, podman):
   (a symlinked root is followed, nothing below it is) and reports `roots` and
   `rootMap`. Compare canonical with canonical; `rootMap` is for display only.
 - **`devenv processes list` prints progress next to the table** when run by a
-  program. Only `name status restarts: N` rows are processes; anything else is
-  `unknown`, never `running`.
+  program. Only `name status restarts: N` rows are processes, with
+  ` ports: name:number, …` after the count when a process has ports; anything
+  else is `unknown`, never `running`.
 - **One mutation at a time, via the singleton.** Create, update, up/down, gc, allow,
   revoke and delete are refused while another mutation runs, from either surface.
   Listing never locks.

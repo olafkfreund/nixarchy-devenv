@@ -69,8 +69,16 @@ YAML
       # on its own and so proves nothing about the window.
       slow) sleep 3; echo "  x No process manager is running. Start processes first with \`devenv up -d\`" >&2; exit 1 ;;
       # malformed: exit 0 and a line carrying the word but no count. Only a
-      # `name status restarts: N` row is a process; this must read unknown.
+      # `name status restarts: N` row, with its ports if it has any, is a
+      # process; this must read unknown.
       malformed) printf 'garbage running restarts: nope\n' ;;
+      # ports: a process that listens somewhere, measured from devenv 2.4.0
+      # and 2.5.0 with services.ollama. The four after it are not rows.
+      ports) printf 'ollama                         ready restarts: 0 ports: http:11435\nproxy                          ready restarts: 1 ports: http:8080, metrics:9090\n' ;;
+      badports) printf 'garbage ready restarts: 0 ports: nope\n' ;;
+      nocomma) printf 'garbage ready restarts: 0 ports: http:8080 metrics:9090\n' ;;
+      dangling) printf 'garbage ready restarts: 0 ports: http:8080,\n' ;;
+      trailing) printf 'it said restarts: 3 times\n' ;;
       fail) echo "error: boom" >&2; exit 1 ;;
     esac
     ;;

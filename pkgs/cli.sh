@@ -526,14 +526,15 @@ cmd_status() {
     return
   fi
   out=$(cd "$dir" && timeout "${NIXARCHY_DEVENV_STATUS_TIMEOUT:-10}" devenv processes list 2>&1) || rc=$?
-  # A process row is `name   status restarts: N`. Anything else in the output
+  # A process row is `name   status restarts: N`, then ` ports: http:8080, …` if
+  # the process listens anywhere (#75). Anything else in the output
   # is devenv's progress on stderr ("• Validating lock", "✓ …"), which is not
   # a process and must not become one.
   local rows
-  # The count has to be a number, and has to end the line: a stray line that
+  # The count has to be a number, and only ports may follow it: a stray line that
   # merely contains the word would otherwise become a process, and the row
   # would read "running" where the rule says anything unrecognised is unknown.
-  rows=$(printf '%s\n' "$out" | grep -E '^[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+restarts:[[:space:]]*[0-9]+[[:space:]]*$' || true)
+  rows=$(printf '%s\n' "$out" | grep -E '^[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+restarts:[[:space:]]*[0-9]+([[:space:]]+ports:[[:space:]]+[^[:space:],]+:[0-9]+(,[[:space:]]+[^[:space:],]+:[0-9]+)*)?[[:space:]]*$' || true)
   if [ "$rc" = 0 ] && [ -n "$rows" ]; then
     printf '%s\n' "$rows" | jq -R -s '
       {state: "running", devenv: true,

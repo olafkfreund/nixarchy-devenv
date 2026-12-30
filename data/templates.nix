@@ -46,6 +46,7 @@
 #   src/modules/languages/ruby.nix    enable, package, version, bundler.enable,
 #                                     lsp.enable (default on)
 #   src/modules/languages/dart.nix    enable, package
+#   src/modules/services/ollama.nix   enable (read at v2.5.0)
 #   src/modules/integrations/android.nix
 #                                     enable, emulator.enable, systemImages.enable,
 #                                     ndk.enable (all three default on)
@@ -257,7 +258,6 @@
     group = "AI";
     label = "Local AI";
     shellPackages = [
-      "pkgs.ollama"
       "pkgs.llama-cpp"
       "pkgs.nvtopPackages.full"
       "pkgs.pciutils"
@@ -269,8 +269,9 @@
         venv.enable = true;
         uv.enable = true;
       };
+      services.ollama.enable = true;
     '';
-    note = "Python with uv, Ollama and llama.cpp clients/runners, plus GPU and OpenCL diagnostics. It does not start a model service, download weights, or configure NixOS GPU drivers; add Python model libraries with uv.";
+    note = "Python with uv, llama.cpp, GPU and OpenCL diagnostics, and an Ollama server that `devenv up` starts; then `ollama pull` a model from the project's shell. It downloads no weights by itself and does not configure NixOS GPU drivers; add Python model libraries with uv.";
   };
 
   ai-providers = {
