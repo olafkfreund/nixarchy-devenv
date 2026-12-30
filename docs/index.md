@@ -5,15 +5,16 @@ layout: home
 
 [devenv](https://devenv.sh) environments for the [Omarchy](https://omarchy.org)
 shell on [nixarchy](https://olafkfreund.github.io/nixarchy/). This plugin puts
-every project you have on the bar and behind **Super+Alt+E**. A new one, in any
-of seventeen stacks, is a form away.
+the projects in your source folders, and any you allowed elsewhere, on the bar
+and behind **Super+Alt+E**. A new one, from any of twenty-seven templates, is a
+form away.
 
 <figure class="shot">
-  <video controls autoplay muted loop playsinline preload="metadata" aria-label="Recording of creating a Python project from the menu and entering it">
+  <video controls autoplay muted loop playsinline preload="metadata" aria-label="Recording of creating a React project with agent files from the menu">
     <source src="img/rec-create.webm" type="video/webm">
     <source src="img/rec-create.mp4" type="video/mp4">
   </video>
-  <figcaption>Creating a project from the keyboard: <kbd>c</kbd>, a name, a template, <kbd>enter</kbd>. The project is listed a moment later, and <kbd>enter</kbd> opens <code>devenv shell</code> in it.</figcaption>
+  <figcaption>Creating a project from the keyboard: <kbd>c</kbd>, a name, a template, agent files on, <kbd>enter</kbd>. The project is listed a moment later, and <kbd>enter</kbd> on its row opens <code>devenv shell</code> in it.</figcaption>
 </figure>
 
 ## Who it is for
@@ -52,7 +53,7 @@ cloud templates lived in their own repository, and there was no Java, Kotlin,
 - **Enter and edit.** <kbd>enter</kbd> opens `devenv shell` in a new terminal,
   in the project. <kbd>e</kbd> opens `devenv.nix` in your editor.
 - **Processes.** <kbd>s</kbd> starts them with `devenv up -d` and stops them
-  again. Stop is never locked out.
+  again, servers that listen on a port included. Stop is never locked out.
 - **Update.** <kbd>g</kbd> runs `devenv update`, with the log in the panel.
 - **Allow or revoke** automatic activation with <kbd>a</kbd>. Nothing is ever
   allowed behind your back.
@@ -70,13 +71,38 @@ cloud templates lived in their own repository, and there was no Java, Kotlin,
 </figure>
 </div>
 
+<figure class="shot">
+  <img src="img/running.png" alt="The demo-svc row under the cursor, reading running: server, with a stop button">
+  <figcaption>A web server started with <kbd>s</kbd>. The same key stops it.</figcaption>
+</figure>
+
+## Projects your coding agent understands
+
+Turn on **Add agent files** in the form, or use `nixarchy-devenv new --agents`,
+and the project starts with an `AGENTS.md`, a `CLAUDE.md`, a devenv skill and an
+`.mcp.json` that names devenv's own MCP server. They tell a coding agent which
+tools the project has and how to run them. It is off unless you ask, and works
+with React, Node.js, TypeScript, Frontend web, Backend web, Python, Go and Rust.
+
+<figure class="shot">
+  <img src="img/agents.png" alt="The create form for a React project with Add agent files turned on">
+  <figcaption>The switch says which files it adds. <a href="usage/#agent-files">What each one does</a>.</figcaption>
+</figure>
+
+## Local AI, with its own Ollama
+
+The **Local AI** template is a Python project with its own Ollama server:
+<kbd>s</kbd> starts and stops it. It takes the next free port beside a
+system-wide Ollama, keeps its models in the project, and downloads none by
+itself. [How to use it](usage/#ai-projects).
+
 ## Twenty-seven templates on x86_64
 
 The Android template is x86_64-only, so aarch64 shows twenty-six.
 
 | Group | Templates |
 | --- | --- |
-| Languages | Node.js, React, TypeScript, Python, Go, Rust, Java (Gradle), Java (Maven), Kotlin, .NET, PHP, Ruby |
+| Languages | Node.js, React, TypeScript, Python, Go, Rust, C++, Java (Gradle), Java (Maven), Kotlin, .NET, PHP, Ruby |
 | Web | Frontend web, Backend web |
 | Data & ML | Machine learning (uv, CUDA/ROCm), Jupyter |
 | AI | Local AI, AI providers |
@@ -109,7 +135,7 @@ refuses:
 - a path that is not canonical;
 - your home directory, or a project root;
 - a folder without its own `devenv.nix`;
-- a folder that moved device since it was listed;
+- a folder that is not the same one that was listed;
 - anything whose processes are running, or might be.
 
 ## Bound environments
