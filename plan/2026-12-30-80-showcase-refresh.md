@@ -119,11 +119,22 @@ Revert the pull requests. The post can be edited or deleted, but people may alre
 
 ## Deviations
 
-None yet.
+- Step 2: the list is filtered on `demo` in every capture. A project outside the demo root that devenv
+  has allowed is listed whatever the roots are, and the allow list was not to be touched. The
+  environment counts in the captures include that hidden project.
+- Step 2: the recording ends when the new project is listed. The old one went on into `devenv shell`.
+- Step 3: `docs/usage.md` and `README.md` already describe the three features, so they do not change.
 
 ## Evidence
 
-None yet.
+- 1: 2ef6da0
+- 1: `nixarchy-devenv status --json …/demo-svc` with a server on port 8080 → `"state": "running"`; after `--teardown` no `devenv-demo.*` is left and `shell.json` is identical
+- 2: af3de10
+- 2: `du -sh docs/img` → 2.1M; every still and a frame sheet of the recording looked at
+- 2: <kbd>s</kbd> pressed in the live menu on that server → HTTP 200 before, no answer 1 s after, and the row reads "no processes running"
+- 3: 7537ee8
+- 3: `nix flake check` → all checks passed
+- 4: olafkfreund/nixarchy#2478
 
 ## Review triage
 
