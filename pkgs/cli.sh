@@ -534,7 +534,7 @@ cmd_status() {
   # The count has to be a number, and only ports may follow it: a stray line that
   # merely contains the word would otherwise become a process, and the row
   # would read "running" where the rule says anything unrecognised is unknown.
-  rows=$(printf '%s\n' "$out" | grep -E '^[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+restarts:[[:space:]]*[0-9]+([[:space:]]+ports:([[:space:]]+[^[:space:]]+:[0-9]+,?)+)?[[:space:]]*$' || true)
+  rows=$(printf '%s\n' "$out" | grep -E '^[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+restarts:[[:space:]]*[0-9]+([[:space:]]+ports:[[:space:]]+[^[:space:],]+:[0-9]+(,[[:space:]]+[^[:space:],]+:[0-9]+)*)?[[:space:]]*$' || true)
   if [ "$rc" = 0 ] && [ -n "$rows" ]; then
     printf '%s\n' "$rows" | jq -R -s '
       {state: "running", devenv: true,

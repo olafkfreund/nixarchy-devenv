@@ -441,7 +441,7 @@ jq -e '.state == "unknown" and (.processes == [])' "$root/out" >/dev/null ||
 expect 0 "status: rows with ports" -- with_devenv env STUB_PROCESSES=ports "$cli" status --json "$S"
 jq -e '.state == "running" and (.processes == [{name: "ollama", status: "ready"}, {name: "proxy", status: "ready"}])' "$root/out" >/dev/null ||
   bad "status: a process with ports is running"
-for kind in badports trailing; do
+for kind in badports nocomma dangling trailing; do
   expect 0 "status: $kind" -- with_devenv env STUB_PROCESSES=$kind "$cli" status --json "$S"
   jq -e '.state == "unknown" and (.processes == [])' "$root/out" >/dev/null || bad "status: $kind is unknown, never running"
 done
