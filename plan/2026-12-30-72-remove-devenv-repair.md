@@ -112,11 +112,14 @@ Revert the PR here first, then the ones in `nixos_config` and nixarchy.
 
 ## Deviations
 
-None yet.
+- Step 1 also undid what #2447 had added to reach the repair: the import with `inputs` in
+  `modules/services/default.nix` and the `_file` line.
+- Step 2: `nixos_config` follows nixarchy's `edge`, not `main`. Removing the pin therefore does
+  not bring a newer plugin by itself; that comes when `edge` takes it from `main`.
 
 ## Evidence
 
-None yet.
+- 1: `nix eval …services.devenv.package.default.drvPath` on nixarchy's reference system → the same before and after; merged as olafkfreund/nixarchy#2466
 
 ## Review triage
 
