@@ -150,6 +150,7 @@ None yet.
 - 1: `nix build .#checks.x86_64-linux.cli` → `cli: 123 passed, 0 failed`
 - 2: `nix build .#checks.x86_64-linux.cli` → `cli: 123 passed, 0 failed`
 - 2: `nix run .#templates-check local-ai` → passes with this repository's nixpkgs, and with nixpkgs 0a961f2b (devenv 2.5.0)
+- 3: `jq -e '.version == "1.3.0"' manifest.json` → true
 - O1: `nixarchy-devenv status --json` with real devenv 2.4.0 and 2.5.0 running Ollama → "running" while up, "stopped" after `devenv processes down`; `remove` refused while up and left `devenv.nix`
 - O2: `nix build .#checks.x86_64-linux.cli` → the malformed, badports and trailing rows read "unknown"
 - O3: a new `local-ai` project with devenv 2.5.0 beside the system's Ollama 0.40.26 on 11434 → `devenv up -d`: the project's shell names 127.0.0.1:11435, which answers 0.40.21; after `devenv processes down` it does not answer and the system's still does
