@@ -5,8 +5,9 @@ layout: home
 
 [devenv](https://devenv.sh) environments for the [Omarchy](https://omarchy.org)
 shell on [nixarchy](https://olafkfreund.github.io/nixarchy/). This plugin puts
-every project you have on the bar and behind **Super+Alt+E**. A new one, from any
-of twenty-seven templates, is a form away.
+the projects in your source folders, and any you allowed elsewhere, on the bar
+and behind **Super+Alt+E**. A new one, from any of twenty-seven templates, is a
+form away.
 
 <figure class="shot">
   <video controls autoplay muted loop playsinline preload="metadata" aria-label="Recording of creating a React project with agent files from the menu">
