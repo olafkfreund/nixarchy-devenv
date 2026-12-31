@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 issue: 83
 tiers:
   1: "light — one video and its poster, checked by eye and by size"
