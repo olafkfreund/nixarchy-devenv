@@ -1,0 +1,80 @@
+---
+status: draft
+issue: 82
+tiers:
+  1: "light — one flag in cli.sh, with new CLI tests"
+  2: "light — one argument in Model.js and its caller, with new Node tests"
+  3: "light — documentation text, with an existing flake check"
+reviewers:
+  - codex (diff)   # agent-team default for the finished diff; no plan review, every step is light with a check
+files:
+  - plan/2026-12-31-82-create-missing-root.md
+  - pkgs/cli.sh
+  - tests/cli.sh
+  - Model.js
+  - CreateForm.qml
+  - tests/model/form.test.js
+  - docs/usage.md
+  - AGENTS.md
+dependencies: []
+---
+
+# Plan: create the project root when it is missing
+
+## Why
+
+The create form fills in the first project root, `~/Source` by default. On a machine
+without that folder, `new` refuses with "does not exist", so a new user's first project
+fails.
+
+## Proposed outcome
+
+- **O1.** Creating a project in a configured root that does not exist makes the root, then the project.
+- **O2.** Any other missing parent is still refused, from the panel and from the command.
+
+## Design
+
+`new` gets `--make-parent`: a missing parent is created with `mkdir -p`, after every
+other check has passed. Without the flag nothing changes. `Model.validateForm` takes the
+roots and adds the flag only when the form's folder is one of them.
+
+Rejected: always creating the parent (a typo would make a stray folder outside every
+root, and the project would not be listed), and suggesting another folder (a fresh
+machine may have none of the roots).
+
+Risk: a failed create leaves an empty root behind. It is a folder the user configured,
+so it stays.
+
+## Done when
+
+| Outcome | Proven by | When |
+|---|---|---|
+| O1 a missing configured root is created | `tests/cli.sh` and `tests/model/form.test.js` | pre-merge |
+| O2 other missing parents are refused | the same two | pre-merge |
+
+## Steps
+
+1. `pkgs/cli.sh` `cmd_new` and the help line: `--make-parent` → verify by `tests/cli.sh`
+   Deps: none
+   Traps: nothing may be created when a later check refuses
+2. `Model.js` `validateForm(form, templates, home, roots)`, and `CreateForm.qml` passes `roots` → verify by `node --test 'tests/model/*.test.js'`
+   Deps: 1
+   Traps: roots are Qt sequence wrappers, so check `length`
+3. `docs/usage.md`: say that the panel creates a missing project folder → verify by `nix flake check`
+   Deps: 1, 2
+
+## Tests
+
+`bash tests/cli.sh …`, `node --test 'tests/model/*.test.js'`, `nix flake check`.
+
+## Rollback
+
+Revert the merge commit.
+
+## Deviations
+
+None yet.
+
+## Evidence
+
+## Review triage
