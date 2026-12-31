@@ -677,9 +677,23 @@ function copyArgv(path) {
 
 var NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$/
 
+// The configured roots the last listing did not find: rootMap names those it did.
+// Sent only for these, so a command older than --make-parent still creates.
+function missingRoots(roots, rootMap, home) {
+  var out = []
+  for (var i = 0; roots && i < roots.length; i++) {
+    var given = stripSlash(expandHome(str(roots[i]), home))
+    var found = false
+    for (var m = 0; rootMap && m < rootMap.length; m++) if (rootMap[m].given === given) found = true
+    if (!found) out.push(given)
+  }
+  return out
+}
+
 // {name, parent, template, providers[], git, agents, allow} → {ok, errors{field}, argv}.
 // The CLI checks every one of these again; this is the fast answer in the form.
-function validateForm(form, templates, home) {
+// Only a configured root is created when missing: a typo elsewhere is refused.
+function validateForm(form, templates, home, missing) {
   var f = form || {}
   var errors = {}
   var name = trim(f.name)
@@ -721,6 +735,7 @@ function validateForm(form, templates, home) {
   if (allow) argv.push("--allow")
   if (!git) argv.push("--no-git")
   if (t.hasAgents && f.agents === true) argv.push("--agents")
+  if (missing && missing.indexOf(parent) !== -1) argv.push("--make-parent")
   argv.push("--parent", parent, "--name", name, t.id)
   return { ok: true, errors: {}, argv: argv.concat(providers), path: parent + "/" + name }
 }

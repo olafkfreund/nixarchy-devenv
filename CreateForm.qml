@@ -21,6 +21,7 @@ FocusScope {
 
   property var templates: []
   property var roots: []
+  property var missingRoots: []
   property string home: ""
   property color foreground: Commons.Color.foreground
   property string fontFamily: Style.font.family
@@ -48,7 +49,7 @@ FocusScope {
 
   readonly property var fields: Model.formFields(templates, form.template)
   readonly property var current: fieldIndex >= 0 && fieldIndex < fields.length ? fields[fieldIndex] : null
-  readonly property var check: Model.validateForm(form, templates, home)
+  readonly property var check: Model.validateForm(form, templates, home, missingRoots)
   readonly property var chosen: Model.templateById(templates, form.template)
   readonly property var templateChoices: Model.templateChoices(root.templates, root.templateFilter)
 

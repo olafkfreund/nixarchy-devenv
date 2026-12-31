@@ -73,7 +73,10 @@ Revert the merge commit.
 
 ## Deviations
 
-None yet.
+- Step 2: the panel sends `--make-parent` only for a configured root that the last listing
+  did not find (`Model.missingRoots`), not for every configured root. Otherwise a new panel
+  with an older command would fail on every create. This also changes `DevenvView.qml`,
+  which passes the list to the form and is not in `files:`.
 
 ## Evidence
 
