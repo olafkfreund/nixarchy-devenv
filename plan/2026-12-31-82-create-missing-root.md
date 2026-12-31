@@ -77,7 +77,22 @@ Revert the merge commit.
   did not find (`Model.missingRoots`), not for every configured root. Otherwise a new panel
   with an older command would fail on every create. This also changes `DevenvView.qml`,
   which passes the list to the form and is not in `files:`.
+- Step 1: a failed create also removes the parent directories it made, if they are empty.
+  The plan said an empty root would stay.
+- Step 3: also a line in `README.md`, which `files:` missed, as AGENTS.md asks for a
+  user-visible change.
 
 ## Evidence
 
+- 1 red: `bash tests/cli.sh …` → `FAIL: new --make-parent: exit 1, wanted 0`
+- 1: `nix flake check -L` → `cli: 130 passed, 0 failed`
+- 2 red: `node --test tests/model/form.test.js` → `fail 1`
+- 2: `nix flake check -L` → `pass 81`, `fail 0`
+- 3: `nix flake check` → exit 0
+
 ## Review triage
+
+- codex-diff r1: 3 findings
+- codex-diff r1 F1 a root removed after the last listing is refused, and before the first listing every root counts as missing => rejected: the listing is refreshed while the panel is open, the refusal is clear and creates nothing, and sending the flag always would break every create with an older command
+- codex-diff r1 F2 a refused argument leaves the new parent behind => fixed (pkgs/cli.sh)
+- codex-diff r1 F3 the README does not mention it => fixed (README.md)

@@ -360,7 +360,10 @@ cmd_new() {
     [ -n "$agent_stack" ] || die 1 "'$1' has no agent files, so --agents cannot be honoured."
   fi
 
+  # The topmost directory this creates, so a failed create takes that away too.
+  local made="" up=$parent
   if [ "$make_parent" = 1 ]; then
+    while [ ! -e "$up" ] && [ ! -L "$up" ]; do made=$up; up=$(dirname "$up"); done
     mkdir -p "$parent" || die 4 "could not create $parent."
   fi
   mkdir "$dir" || die 4 "could not create $dir."
@@ -370,6 +373,8 @@ cmd_new() {
   (cd "$dir" && cmd_init "${flags[@]}" "$@") || rc=$?
   if [ "$rc" != 0 ]; then
     rm -rf -- "$dir"
+    # Only directories that are still empty: nothing in them is ours to delete.
+    [ -z "$made" ] || find "$made" -depth -type d -empty -delete
     die "$rc" "creating $dir failed; removed the partial directory."
   fi
 }

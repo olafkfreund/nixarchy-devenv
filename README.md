@@ -143,7 +143,7 @@ layout):
 
 | Setting | Default | |
 | --- | --- | --- |
-| `projectRoots` | `~/Source:~/Projects` | Where to look, separated by `:`. New projects go in the first one. |
+| `projectRoots` | `~/Source:~/Projects` | Where to look, separated by `:`. New projects go in the first one, which the panel creates if it is missing. |
 | `refreshIntervalSec` | `60` | How often the bar re-reads the roots. An open panel refreshes every 5 seconds. |
 | `terminalEditor` | `""` | The editor `e` opens, in a terminal. Empty means `$EDITOR`, then `nvim`. |
 | `hideWhenEmpty` | `false` | Hide the bar icon while there is nothing to list. |

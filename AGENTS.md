@@ -254,7 +254,8 @@ the sibling plugins (distrobox, microvm, podman):
   string. There is no list type, so `projectRoots` is a `:`-separated string.
 - **Roots are resolved, rows are canonical.** `list` walks roots with `find -H`
   (a symlinked root is followed, nothing below it is) and reports `roots` and
-  `rootMap`. Compare canonical with canonical; `rootMap` is for display only.
+  `rootMap`. Compare canonical with canonical; `rootMap` is for display, and
+  for `missingRoots`, which asks only whether a configured root was found.
 - **`devenv processes list` prints progress next to the table** when run by a
   program. Only `name status restarts: N` rows are processes, with
   ` ports: name:number, …` after the count when a process has ports; anything
