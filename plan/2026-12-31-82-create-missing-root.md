@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 issue: 82
 tiers:
   1: "light — one flag in cli.sh, with new CLI tests"
