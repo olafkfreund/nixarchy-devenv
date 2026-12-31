@@ -89,6 +89,8 @@ Revert the merge commit.
 - 2 red: `node --test tests/model/form.test.js` → `fail 1`
 - 2: `nix flake check -L` → `pass 81`, `fail 0`
 - 3: `nix flake check` → exit 0
+- O1: the real panel in a nixarchy VM without `~/Source`: `c`, `demo-first`, `enter` → exit 0, `~/Source/demo-first/devenv.nix` exists
+- O2: `tests/cli.sh` "new under missing parent" → exit 2, nothing created
 
 ## Review triage
 
