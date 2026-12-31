@@ -416,6 +416,7 @@ FocusScope {
           height: visible ? implicitHeight : 0
           templates: DevenvState.templates
           roots: DevenvState.roots
+          missingRoots: Model.missingRoots(DevenvState.roots, DevenvState.rootMap, DevenvState.hostHome)
           home: DevenvState.hostHome
           foreground: root.foreground
           fontFamily: root.fontFamily

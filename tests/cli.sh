@@ -284,6 +284,17 @@ expect 0 "new" -- with_devenv "$cli" new --no-git --parent "$p" --name app pytho
 [ -f "$p/app/devenv.nix" ] || bad "new: project created"
 expect 2 "new into existing" -- with_devenv "$cli" new --parent "$p" --name app python
 expect 2 "new under missing parent" -- with_devenv "$cli" new --parent "$p/nope" --name x python
+[ ! -e "$p/nope" ] || bad "new: a missing parent is not created unless asked"
+expect 1 "new --make-parent, unknown template" -- with_devenv "$cli" new --make-parent --parent "$p/nope" --name x nope
+[ ! -e "$p/nope" ] || bad "new --make-parent: a refusal creates nothing"
+mkdir "$p/kept"
+expect 1 "new --make-parent, extra argument" -- with_devenv "$cli" new --make-parent --parent "$p/kept/a/b" --name x python extra
+[ ! -e "$p/kept/a" ] && [ -d "$p/kept" ] || bad "new --make-parent: a failed create removes only what it made"
+expect 0 "new --make-parent" -- with_devenv "$cli" new --make-parent --no-git --parent "$p/made/deep" --name x python
+[ -f "$p/made/deep/x/devenv.nix" ] || bad "new --make-parent: the parent and the project are created"
+expect 0 "new --make-parent, parent exists" -- with_devenv "$cli" new --make-parent --no-git --parent "$p/made/deep" --name y python
+: >"$p/file"
+expect 4 "new --make-parent, parent is a file" -- with_devenv "$cli" new --make-parent --parent "$p/file" --name x python
 expect 1 "new relative parent" -- with_devenv "$cli" new --parent rel --name x python
 for n in '../x' 'a b' '..' '-x' 'a;b' '$(id)' ''; do
   expect 1 "new rejects name '$n'" -- with_devenv "$cli" new --parent "$p" --name "$n" python

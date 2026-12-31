@@ -97,9 +97,10 @@ cmd_help() {
 
   nixarchy-devenv init [--allow] [--no-git] <template> [provider...]
       scaffold the current directory
-  nixarchy-devenv new [--allow] [--no-git] [--agents] --parent DIR --name NAME <template> [provider...]
+  nixarchy-devenv new [--allow] [--no-git] [--agents] [--make-parent] --parent DIR --name NAME <template> [provider...]
       create DIR/NAME and scaffold it; --agents adds AGENTS.md, CLAUDE.md,
-      .mcp.json and a devenv skill, for the templates that have them
+      .mcp.json and a devenv skill, for the templates that have them;
+      --make-parent creates DIR when it is missing
   nixarchy-devenv list --json [--root DIR]...
   nixarchy-devenv templates --json
   nixarchy-devenv status --json DIR
@@ -331,11 +332,12 @@ write_agents() {
 }
 
 cmd_new() {
-  local flags=() parent="" name="" agents=0
+  local flags=() parent="" name="" agents=0 make_parent=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --allow | --no-git) flags+=("$1") ;;
       --agents) agents=1 ;;
+      --make-parent) make_parent=1 ;;
       --parent) parent=${2:-}; shift ;;
       --name) name=${2:-}; shift ;;
       -*) die 1 "unknown option $1" ;;
@@ -344,12 +346,12 @@ cmd_new() {
     shift
   done
   [ -n "$parent" ] && [ -n "$name" ] && [ $# -ge 1 ] ||
-    die 1 "usage: nixarchy-devenv new [--allow] [--no-git] [--agents] --parent DIR --name NAME <template> [provider...]"
+    die 1 "usage: nixarchy-devenv new [--allow] [--no-git] [--agents] [--make-parent] --parent DIR --name NAME <template> [provider...]"
   [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] ||
     die 1 "project names are letters, digits, '.', '_' and '-', starting with a letter, digit or '_'."
   parent=$(expand_root "$parent")
   [[ $parent == /* ]] || die 1 "the parent directory must be an absolute path or start with ~."
-  [ -d "$parent" ] || die 2 "$parent does not exist."
+  [ -d "$parent" ] || [ "$make_parent" = 1 ] || die 2 "$parent does not exist."
   local dir="$parent/$name"
   [ ! -e "$dir" ] && [ ! -L "$dir" ] || die 2 "$dir already exists. Pick another name, or run init inside it."
   [ -n "$(template_field "$1" kind)" ] || { cmd_help >&2; die 1 "no template '$1'."; }
@@ -358,6 +360,12 @@ cmd_new() {
     [ -n "$agent_stack" ] || die 1 "'$1' has no agent files, so --agents cannot be honoured."
   fi
 
+  # The topmost directory this creates, so a failed create takes that away too.
+  local made="" up=$parent
+  if [ "$make_parent" = 1 ]; then
+    while [ ! -e "$up" ] && [ ! -L "$up" ]; do made=$up; up=$(dirname "$up"); done
+    mkdir -p "$parent" || die 4 "could not create $parent."
+  fi
   mkdir "$dir" || die 4 "could not create $dir."
   # The directory is ours until init succeeds, so a failed create takes it
   # away again rather than leaving a half-project that blocks the retry.
@@ -365,6 +373,8 @@ cmd_new() {
   (cd "$dir" && cmd_init "${flags[@]}" "$@") || rc=$?
   if [ "$rc" != 0 ]; then
     rm -rf -- "$dir"
+    # Only directories that are still empty: nothing in them is ours to delete.
+    [ -z "$made" ] || find "$made" -depth -type d -empty -delete
     die "$rc" "creating $dir failed; removed the partial directory."
   fi
 }

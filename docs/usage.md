@@ -139,7 +139,7 @@ On nixarchy it is already under Apps. Elsewhere, paste the row from
 ### Start a new project
 
 Press <kbd>c</kbd>. Give it a name, and pick where it goes (the first project
-root by default). Choose a template: <kbd>space</kbd> opens the list, and
+root by default, which is created if it does not exist yet). Choose a template: <kbd>space</kbd> opens the list, and
 typing filters it. The note under the template says what you get. Then press
 <kbd>enter</kbd>. The log streams into the panel, and the project appears in
 the list.

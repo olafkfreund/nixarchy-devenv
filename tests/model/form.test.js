@@ -137,3 +137,19 @@ test("formFields offers agent files only where the template has them", () => {
     ["name", "parent", "template", "git", "agents", "allow"])
   eq(Model.formFields(entry({}), "python").map(f => f.key), ["name", "parent", "template", "git", "allow"])
 })
+
+test("only a configured root that is missing may be created", () => {
+  const map = given => given.map(g => ({ given: g, canonical: "/mnt" + g }))
+  const argv = (parent, roots, found) => Model.validateForm(form({ parent }), templates(), HOME,
+    Model.missingRoots(roots, map(found || []), HOME)).argv
+  const made = ["nixarchy-devenv", "new", "--make-parent", "--parent", "/home/user/Source", "--name", "app", "python"]
+  eq(argv("~/Source", ["/home/user/Source"]), made)
+  eq(argv("/home/user/Source/", ["/home/user/Projects", "~/Source/"], ["/home/user/Projects"]), made)
+  // Qt hands roots over as a sequence wrapper, which is not an Array.
+  eq(argv("~/Source", { length: 1, 0: "/home/user/Source" }), made)
+  // A root that is there needs no flag, so an older command still works.
+  ok(!argv("~/Source", ["/home/user/Source"], ["/home/user/Source"]).includes("--make-parent"))
+  for (const p of ["~/Sorce", "~/Source/client", "~"])
+    ok(!argv(p, ["/home/user/Source"]).includes("--make-parent"), p)
+  ok(!argv("~/Source", undefined).includes("--make-parent"))
+})
