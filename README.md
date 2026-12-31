@@ -11,6 +11,8 @@ Built for [nixarchy](https://olafkfreund.github.io/nixarchy/), and it works on
 any Omarchy with devenv installed.
 **Manual and screenshots:** <https://olafkfreund.github.io/nixarchy-devenv/>
 
+[![Watch the 69-second showcase](docs/img/showcase-poster.jpg)](https://olafkfreund.github.io/nixarchy-devenv/img/showcase.mp4)
+
 ## What it does
 
 - **Lists your environments.** It finds every `devenv.nix` under your project

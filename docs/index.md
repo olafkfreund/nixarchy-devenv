@@ -10,6 +10,13 @@ and behind **Super+Alt+E**. A new one, from any of twenty-seven templates, is a
 form away.
 
 <figure class="shot">
+  <video controls playsinline preload="none" poster="img/showcase-poster.jpg" aria-label="Showcase, 69 seconds, no sound: opening the panel, creating a React project from a template, starting a server and entering a project's shell">
+    <source src="img/showcase.mp4" type="video/mp4">
+  </video>
+  <figcaption>The whole panel in 69 seconds, without sound: open it, create a project, start a server, enter the shell. Some waits are shortened.</figcaption>
+</figure>
+
+<figure class="shot">
   <video controls autoplay muted loop playsinline preload="metadata" aria-label="Recording of creating a React project with agent files from the menu">
     <source src="img/rec-create.webm" type="video/webm">
     <source src="img/rec-create.mp4" type="video/mp4">

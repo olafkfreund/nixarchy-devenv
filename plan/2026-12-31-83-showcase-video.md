@@ -63,4 +63,7 @@ None yet.
 
 ## Evidence
 
+- 1: `du -sk docs/img` → 5088; frames looked at across the whole length, only `demo-*` projects in them
+- 2: `nix flake check` → exit 0
+
 ## Review triage
