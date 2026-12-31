@@ -67,3 +67,5 @@ None yet.
 - 2: `nix flake check` → exit 0
 
 ## Review triage
+
+- codex-diff r1: 0 findings
